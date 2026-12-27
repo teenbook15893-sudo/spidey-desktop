@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPIDEY DESKTOP</title>
+<style>
+:root{--blue:#1687c4;--blue2:#45c5ff;--ink:#080d18;--panel:#111b2b;--line:#273b52;--gold:#ffd34d}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#02040a;color:#f5f7ff;font-family:Arial,sans-serif}
+button{font:inherit;cursor:pointer}
+#gameScreen{height:100%;display:grid;place-items:center;padding:16px;background:radial-gradient(ellipse at center,#101c2c 0,#03060c 68%)}
+.arcade{width:min(570px,96vw);background:linear-gradient(145deg,#167fb9,#075080);border:5px solid #0a263c;border-radius:18px;padding:12px;box-shadow:0 0 0 2px #49c7ff,0 18px 70px #000;display:flex;flex-direction:column;gap:10px}
+.arcadeTop{display:flex;align-items:center;gap:10px}
+.spideyLogo{width:54px;height:54px;border-radius:50%;border:4px solid #ffb52e;background:#111827;display:grid;place-items:center;font-size:25px;flex:none}
+.gameTitle{flex:1;text-align:center;background:#111827;border:2px solid #050a12;border-radius:10px;padding:11px 5px;font: bold 16px Georgia,serif;letter-spacing:2px;color:#eaf6ff;box-shadow:inset 0 0 0 1px #35bfff}
+.webBtn{width:52px;height:52px;border:2px solid #071321;border-radius:10px;background:#f2f5fa;color:#111;font-size:25px}
+#arena{width:100%;aspect-ratio:1/1;max-height:58vh;background:repeating-linear-gradient(0deg,#20252d 0 3px,#252b34 3px 6px);border:3px solid #082b43;border-radius:12px;position:relative;overflow:hidden;box-shadow:inset 0 0 30px #000}
+#arena:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 3px,#ffffff08 4px 5px);pointer-events:none}
+.target{position:absolute;width:42px;height:42px;border:3px solid var(--c);border-radius:50%;display:grid;place-items:center;color:white;font-weight:bold;font-size:18px;background:#101722;box-shadow:0 0 12px color-mix(in srgb,var(--c),transparent 60%)}
+#hero{position:absolute;width:42px;height:50px;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);filter:drop-shadow(0 2px 2px #000);image-rendering:pixelated}
+#hero svg{display:block;width:100%;height:100%;image-rendering:pixelated}
+#webLine{position:absolute;left:50%;top:0;width:3px;height:50%;background:linear-gradient(#fff,#d9f5ff);box-shadow:0 0 7px #fff,0 0 13px #8edfff;transform:translateX(-50%);z-index:1}
+#webLine{position:absolute;left:50%;top:0;width:3px;height:35%;background:#f5f7ff;box-shadow:0 0 8px white;transform:translateX(-50%)}
+.gameBottom{display:flex;align-items:center;gap:10px;background:#101827;border:2px solid #071321;border-radius:9px;padding:8px 10px}
+.progress{height:13px;border:2px solid #3c4d64;border-radius:6px;flex:1;overflow:hidden}
+#progressFill{height:100%;width:0;background:linear-gradient(90deg,#2bc5ff,#66e6ff);transition:width .2s}
+.gameFoot{display:flex;justify-content:space-between;align-items:center;font: bold 12px Georgia,serif;letter-spacing:1px;color:#e5f5ff}
+.smallBtn{border:1px solid #9caec1;border-radius:6px;padding:4px 10px;background:#f3f4f6;color:#111;font-size:12px}
+#gameMessage{position:absolute;inset:0;z-index:5;display:none;place-items:center;background:#020711d9;text-align:center;padding:24px}
+#gameMessage .msg{max-width:320px;background:#102238;border:2px solid #35bfff;border-radius:14px;padding:22px;box-shadow:0 0 30px #1687c488}
+#gameMessage h2{font: bold 24px Georgia;margin:0 0 8px}
+#desktop{display:none;position:relative;width:100%;height:100%;overflow:hidden;background:linear-gradient(180deg,#8790a6 0%,#313c54 42%,#071522 64%,#020711 100%)}
+.wallpaper{position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 45% 55%,#a5a5b3 0,#59657a 32%,transparent 60%),linear-gradient(180deg,#8990a5 0%,#48546a 56%,#101c2c 57%,#030912 100%)}
+.wallpaper:before{content:"";position:absolute;left:-5%;right:-5%;top:61%;height:42%;background:repeating-linear-gradient(178deg,#101b2a 0 8px,#1d2b3b 9px 12px,#0a1422 13px 19px);filter:blur(2px)}
+.wallpaper:after{content:"";position:absolute;inset:0;background-image:radial-gradient(#fff 1px,transparent 1.8px);background-size:137px 113px;opacity:.55}
+.wallText{position:absolute;top:-45px;left:49%;font:clamp(100px,22vw,330px)/1 Georgia,serif;color:#03050b;letter-spacing:-12px;z-index:1;white-space:nowrap}
+.desktopIcons{position:absolute;z-index:2;inset:18px auto 54px 20px;display:flex;flex-direction:column;flex-wrap:wrap;gap:18px 20px;align-content:flex-start}
+.folder{width:86px;min-height:76px;border:0;background:transparent;color:white;text-shadow:0 2px 5px #000;display:flex;flex-direction:column;align-items:center;gap:5px;padding:4px;border-radius:8px}
+.folder:hover{background:#ffffff24;outline:1px solid #ffffff55}
+.folder .ico{font-size:36px;filter:drop-shadow(0 2px 2px #000)}
+.folder span:last-child{font-size:12px;text-align:center;max-width:82px;overflow-wrap:anywhere}
+.taskbar{position:absolute;z-index:5;bottom:0;left:0;right:0;height:43px;background:linear-gradient(90deg,#101b2cdd,#0c1425ee);border-top:1px solid #71849a;display:flex;align-items:center;justify-content:space-between;padding:0 9px}
+.startBtn{background:linear-gradient(#348dff,#0759c9);color:#fff;border:1px solid #6caaff;border-radius:8px;padding:8px 16px;font-weight:bold}
+.clock{background:#26354b;border:1px solid #52657c;padding:5px 10px;border-radius:5px;font-weight:bold}
+.player{position:absolute;z-index:3;right:24px;top:22px;width:214px;background:#171a25eF;border:1px solid #777b85;border-radius:16px;padding:13px;box-shadow:0 8px 25px #0008;text-align:center}
+.disc{width:112px;height:112px;margin:0 auto 8px;border-radius:50%;border:2px solid #d6d6df;background:radial-gradient(circle,#080b10 0 12%,#aeb3c2 13% 16%,#33384a 17% 19%,#aeb3c2 20% 21%,#141925 22% 100%);display:grid;place-items:center;position:relative;overflow:hidden}
+.disc:before{content:"";position:absolute;inset:8px;border-radius:50%;background:linear-gradient(135deg,#aeb0c6aa,#22283a55 50%,#fff4)}
+.disc:after{content:"";width:19px;height:19px;border-radius:50%;background:#0a0d14;border:5px solid #c7cad2;z-index:1}
+.disc.playing{animation:spin 2.5s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.trackName{font-size:12px;font-weight:bold;color:#ffe28a;margin:6px 0 10px}
+.playerControls{display:flex;justify-content:center;gap:6px}
+.playerControls button{background:#303748;color:#fff;border:1px solid #737b8a;border-radius:7px;padding:6px 9px}
+#folderWindow{display:none;position:absolute;z-index:8;left:50%;top:50%;transform:translate(-50%,-50%);width:min(540px,92vw);max-height:78vh;background:#101827f5;border:2px solid #62cfff;border-radius:12px;box-shadow:0 18px 60px #000c;overflow:hidden}
+.winHead{background:linear-gradient(90deg,#126a9d,#17334d);padding:11px 14px;display:flex;justify-content:space-between;align-items:center;font-weight:bold}
+.winHead button{background:#26374b;color:white;border:1px solid #70849a;border-radius:5px;padding:3px 9px}
+.winBody{padding:16px;overflow:auto;max-height:calc(78vh - 48px)}
+.fileList{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:10px}
+.fileCard{background:#1b293d;border:1px solid #3d5875;border-radius:9px;padding:13px;text-align:left;color:#f4f7ff;min-height:90px}
+.fileCard b{display:block;margin-bottom:7px}
+.fileCard small{color:#b8c9dc}
+#filePreview{display:none;margin-top:14px;background:#080f1b;border:1px solid #344d68;border-radius:9px;padding:15px;white-space:pre-wrap;line-height:1.5}
+#filePreview img,#filePreview video{max-width:100%;max-height:45vh}
+#uploadAudio{display:none}
+@media(max-width:600px){.player{right:10px;top:10px;transform:scale(.82);transform-origin:top right}.desktopIcons{gap:9px 5px;left:5px;top:8px}.folder{width:70px}.wallText{top:60px;left:35%}.arcade{padding:8px}.gameTitle{font-size:12px}.gameFoot{font-size:10px}}
+</style>
+</head>
+<body>
+<section id="gameScreen">
+ <div class="arcade">
+  <div class="arcadeTop"><div class="spideyLogo">👀</div><div class="gameTitle">SPIDEY 🕷 TRACKER</div><button class="webBtn" title="Паутина">🕸</button></div>
+  <div id="arena">
+   <div id="webLine"></div><div id="hero" aria-label="Пиксельный Человек-паук">
+    <svg viewBox="0 0 16 20" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+      <rect x="5" y="0" width="6" height="2" fill="#174dca"/>
+      <rect x="3" y="2" width="10" height="2" fill="#e52d3b"/>
+      <rect x="2" y="4" width="12" height="4" fill="#e52d3b"/>
+      <rect x="4" y="4" width="3" height="2" fill="#fff"/>
+      <rect x="9" y="4" width="3" height="2" fill="#fff"/>
+      <rect x="0" y="8" width="4" height="5" fill="#174dca"/>
+      <rect x="4" y="8" width="8" height="6" fill="#e52d3b"/>
+      <rect x="12" y="8" width="4" height="5" fill="#174dca"/>
+      <rect x="5" y="10" width="6" height="2" fill="#fff"/>
+      <rect x="4" y="14" width="3" height="4" fill="#174dca"/>
+      <rect x="9" y="14" width="3" height="4" fill="#174dca"/>
+      <rect x="3" y="18" width="4" height="2" fill="#101827"/>
+      <rect x="9" y="18" width="4" height="2" fill="#101827"/>
+      <path d="M8 2V4 M4 7L6 8 M12 7L10 8 M5 9L8 11L11 9" stroke="#8d1725" stroke-width=".55" fill="none"/>
+    </svg>
+  </div>
+   <div class="target" style="--c:#ff4b5a;left:15%;top:18%">6</div>
+   <div class="target" style="--c:#38c9ff;right:15%;top:19%">7</div>
+   <div class="target" style="--c:#ffda25;left:15%;bottom:15%">6</div>
+   <div class="target" style="--c:#4be28c;right:15%;bottom:15%">7</div>
+   <div id="gameMessage"><div class="msg"><h2 id="msgTitle">ПОБЕДА!</h2><p id="msgText">Все паучьи метки собраны.</p><button class="smallBtn" id="enterDesktop">Открыть рабочий стол →</button></div></div>
+  </div>
+  <div class="gameBottom"><span>━━━━</span><div class="progress"><div id="progressFill"></div></div></div>
+  <div class="gameFoot"><span>ДВИЖЕНИЕ: W A S D или ↑ ↓ ← →</span><button class="smallBtn" id="restart">↻ Заново</button></div>
+ </div>
+</section>
+<section id="desktop">
+ <div class="wallpaper"></div><div class="wallText">fuck</div>
+ <div class="desktopIcons" id="desktopIcons">
+  <button class="folder" data-folder="letters"><span class="ico">📁</span><span>Письма</span></button>
+  <button class="folder" data-folder="person1"><span class="ico">📁</span><span>От [имя 1]</span></button>
+  <button class="folder" data-folder="person2"><span class="ico">📁</span><span>От [имя 2]</span></button>
+  <button class="folder" data-folder="person3"><span class="ico">📁</span><span>От [имя 3]</span></button>
+  <button class="folder" data-folder="photos"><span class="ico">🗂️</span><span>Картинки</span></button>
+  <button class="folder" data-folder="videos"><span class="ico">🎞️</span><span>Видео</span></button>
+  <button class="folder" data-folder="secret"><span class="ico">📂</span><span>Папка 7</span></button>
+ </div>
+ <aside class="player">
+  <div class="disc" id="disc"></div><div class="trackName" id="trackName">Новый год</div>
+  <div class="playerControls"><button id="prevTrack">|◀</button><button id="playTrack">▶</button><button id="nextTrack">▶|</button><button id="chooseAudio">♫</button></div>
+  <input type="file" id="uploadAudio" accept="audio/*">
+  <audio id="audio"></audio>
+ </aside>
+ <div id="folderWindow"><div class="winHead"><span id="windowTitle">Папка</span><button id="closeWindow">✕</button></div><div class="winBody"><div class="fileList" id="fileList"></div><div id="filePreview"></div></div></div>
+ <div class="taskbar"><button class="startBtn" id="backToGame">🪟 Пуск</button><span class="clock" id="clock">00:00</span></div>
+</section>
+<script>
+const gameScreen=document.getElementById('gameScreen'), desktop=document.getElementById('desktop'), arena=document.getElementById('arena'), hero=document.getElementById('hero');
+const targets=[...document.querySelectorAll('.target')]; let x=50,y=50,got=new Set(),won=false;
+function draw(){
+ hero.style.left=x+'%';hero.style.top=y+'%';
+ const strand=document.getElementById('webLine');
+ strand.style.left=x+'%';
+ strand.style.height=y+'%';
+}
+function reset(){x=50;y=50;got.clear();won=false;targets.forEach((t,i)=>{t.style.display='grid';t.textContent=i+1});document.getElementById('progressFill').style.width='0%';document.getElementById('gameMessage').style.display='none';draw()}
+function move(dx,dy){if(won)return;x=Math.max(4,Math.min(96,x+dx));y=Math.max(5,Math.min(95,y+dy));draw();targets.forEach((t,i)=>{if(got.has(i))return;const tx=t.offsetLeft/arena.clientWidth*100,ty=t.offsetTop/arena.clientHeight*100;if(Math.hypot((x-tx)*arena.clientWidth/100,(y-ty)*arena.clientHeight/100)<39){got.add(i);t.style.display='none';document.getElementById('progressFill').style.width=(got.size/4*100)+'%';if(got.size===4){won=true;document.getElementById('msgTitle').textContent='ПОБЕДА!';document.getElementById('msgText').textContent='Ты собрала все паучьи метки. Рабочий стол разблокирован.';document.getElementById('gameMessage').style.display='grid'}}})}
+document.addEventListener('keydown',e=>{if(gameScreen.style.display==='none')return;const k=e.key.toLowerCase();const map={arrowup:[0,-3],w:[0,-3],arrowdown:[0,3],s:[0,3],arrowleft:[-3,0],a:[-3,0],arrowright:[3,0],d:[3,0]};if(map[k]){e.preventDefault();move(...map[k])}});
+document.getElementById('restart').onclick=reset;
+document.getElementById('enterDesktop').onclick=()=>{gameScreen.style.display='none';desktop.style.display='block'};
+document.getElementById('backToGame').onclick=()=>{desktop.style.display='none';gameScreen.style.display='grid';reset()};
+const folderData={
+ letters:{title:'Письма',files:[['💌','Письмо 01','Здесь появится твоё письмо.'],['💌','Письмо 02','Добавим текст письма позже.']]},
+ person1:{title:'От [имя 1]',files:[['💌','Письмо','Личное сообщение появится здесь.'],['🖼️','Фотографии','Добавим фотографии позже.']]},
+ person2:{title:'От [имя 2]',files:[['💌','Письмо','Личное сообщение появится здесь.'],['🎬','Видео','Добавим видео позже.']]},
+ person3:{title:'От [имя 3]',files:[['💌','Письмо','Личное сообщение появится здесь.']]},
+ photos:{title:'Картинки',files:[['🖼️','Фото 01','Пока здесь нет загруженных фотографий.']]},
+ videos:{title:'Видео',files:[['🎬','Видео 01','Пока здесь нет загруженных видео.']]},
+ secret:{title:'Папка 7',files:[['🔒','Секрет','Здесь можно разместить сюрприз.']]}
+};
+const win=document.getElementById('folderWindow'),list=document.getElementById('fileList'),preview=document.getElementById('filePreview');
+function openFolder(id){const f=folderData[id];document.getElementById('windowTitle').textContent=f.title;list.innerHTML='';preview.style.display='none';f.files.forEach(([ico,name,content])=>{const b=document.createElement('button');b.className='fileCard';b.innerHTML='<b>'+ico+' '+name+'</b><small>Открыть файл</small>';b.onclick=()=>{preview.style.display='block';preview.textContent=content};list.appendChild(b)});win.style.display='block'}
+document.querySelectorAll('.folder').forEach(b=>b.onclick=()=>openFolder(b.dataset.folder));
+document.getElementById('closeWindow').onclick=()=>win.style.display='none';
+document.getElementById('clock').textContent=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+setInterval(()=>document.getElementById('clock').textContent=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}),15000);
+const audio=document.getElementById('audio'),disc=document.getElementById('disc'),play=document.getElementById('playTrack');let chosenUrl=null;
+play.onclick=()=>{if(!audio.src){document.getElementById('chooseAudio').click();return}if(audio.paused){audio.play();play.textContent='Ⅱ';disc.classList.add('playing')}else{audio.pause();play.textContent='▶';disc.classList.remove('playing')}};
+document.getElementById('chooseAudio').onclick=()=>document.getElementById('uploadAudio').click();
+document.getElementById('uploadAudio').onchange=e=>{const f=e.target.files[0];if(!f)return;if(chosenUrl)URL.revokeObjectURL(chosenUrl);chosenUrl=URL.createObjectURL(f);audio.src=chosenUrl;document.getElementById('trackName').textContent=f.name;audio.play();play.textContent='Ⅱ';disc.classList.add('playing')};
+audio.onended=()=>{play.textContent='▶';disc.classList.remove('playing')};
+document.getElementById('prevTrack').onclick=()=>{audio.currentTime=0};
+document.getElementById('nextTrack').onclick=()=>{audio.currentTime=0};
+reset();
+</script>
+</body>
+</html>
